@@ -5,117 +5,47 @@
 <title>Argos IFE — Ch. 03</title>
 <style>
   html, body {
-    margin: 0;
-    padding: 0;
-    height: 100%;
-    background: #0b0e13;
-    color: #e4cf85;
+    margin: 0; padding: 0; height: 100%;
+    background: #0b0e13; color: #e4cf85;
     font-family: 'IBM Plex Mono', 'Roboto Mono', 'SF Mono', Menlo, monospace;
     overflow: hidden;
   }
-  .frame {
-    display: flex;
-    flex-direction: column;
-    height: 100%;
-    box-sizing: border-box;
-    border: 1px solid #1f2937;
-  }
+  .frame { display: flex; flex-direction: column; height: 100%; box-sizing: border-box; border: 1px solid #1f2937; }
   .topbar {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    padding: 4px 8px;
-    font-size: 9px;
-    letter-spacing: 0.15em;
-    text-transform: uppercase;
+    display: flex; align-items: center; gap: 8px; padding: 4px 8px;
+    font-size: 9px; letter-spacing: 0.15em; text-transform: uppercase;
     background: linear-gradient(180deg, #14171f, #0b0e13);
-    border-bottom: 1px solid #1f2937;
-    flex-shrink: 0;
+    border-bottom: 1px solid #1f2937; flex-shrink: 0;
   }
-  .brand {
-    color: #e4cf85;
-    font-weight: 700;
-  }
-  .dot {
-    width: 5px; height: 5px;
-    border-radius: 50%;
-    background: #4caf50;
-    box-shadow: 0 0 4px #4caf50aa;
-    animation: blink 1.6s infinite;
-  }
-  @keyframes blink {
-    0%, 60% { opacity: 1; }
-    65%, 100% { opacity: 0.35; }
-  }
-  .channel {
-    margin-left: auto;
-    opacity: 0.6;
-  }
-  .player {
-    flex: 1 1 auto;
-    position: relative;
-    background: #000;
-    overflow: hidden;
-  }
-  .player iframe {
-    width: 100%;
-    height: 100%;
-    border: 0;
-    display: block;
-  }
-  /* Mask just the top strip where YT renders its hover-triggered title bar
-     (channel name + share/CC/settings). Opaque div on top covers the bar
-     visually without occluding the rest of the iframe — full-iframe
-     overlays broke autoplay (Chrome detected the iframe as occluded and
-     refused to muted-autoplay). */
-  .topbar-mask {
-    position: absolute;
-    top: 0; left: 0; right: 0;
-    height: 38px;
-    background: #000;
-    z-index: 3;
-    pointer-events: none;
-  }
-  .scanlines {
-    position: absolute;
-    inset: 0;
-    pointer-events: none;
-    background: repeating-linear-gradient(
-      0deg,
-      rgba(255,255,255,0.025) 0px,
-      rgba(255,255,255,0.025) 1px,
-      transparent 1px,
-      transparent 3px
-    );
+  .brand { color: #e4cf85; font-weight: 700; }
+  .dot { width: 5px; height: 5px; border-radius: 50%; background: #f44; box-shadow: 0 0 4px #f44a; }
+  .channel { margin-left: auto; opacity: 0.6; }
+  .player { flex: 1 1 auto; position: relative; background: #000; overflow: hidden; }
+  canvas { width: 100%; height: 100%; display: block; }
+  .overlay {
+    position: absolute; inset: 0; display: flex; flex-direction: column;
+    align-items: center; justify-content: center; gap: 10px; pointer-events: none;
     z-index: 2;
-    mix-blend-mode: overlay;
+  }
+  .signal-lost {
+    font-size: 11px; letter-spacing: 0.3em; text-transform: uppercase;
+    color: #e4cf85; opacity: 0.9; text-shadow: 0 0 8px #e4cf8580;
+  }
+  .signal-code { font-size: 9px; letter-spacing: 0.15em; color: #555; }
+  .scanlines {
+    position: absolute; inset: 0; pointer-events: none;
+    background: repeating-linear-gradient(0deg,
+      rgba(255,255,255,0.025) 0px, rgba(255,255,255,0.025) 1px,
+      transparent 1px, transparent 3px);
+    z-index: 3; mix-blend-mode: overlay;
   }
   .bottombar {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    padding: 4px 8px;
-    font-size: 9px;
-    background: #0b0e13;
-    border-top: 1px solid #1f2937;
-    flex-shrink: 0;
+    display: flex; align-items: center; gap: 8px; padding: 4px 8px;
+    font-size: 9px; background: #0b0e13; border-top: 1px solid #1f2937; flex-shrink: 0;
   }
-  .nowplaying {
-    color: #cfd1d6;
-    text-transform: none;
-    opacity: 0.85;
-  }
-  .nowplaying em {
-    color: #e4cf85;
-    font-style: normal;
-    font-weight: 600;
-  }
-  .meta {
-    margin-left: auto;
-    opacity: 0.5;
-    letter-spacing: 0.1em;
-    text-transform: uppercase;
-  }
+  .nowplaying { color: #cfd1d6; text-transform: none; opacity: 0.85; }
+  .nowplaying em { color: #e4cf85; font-style: normal; font-weight: 600; }
+  .meta { margin-left: auto; opacity: 0.5; letter-spacing: 0.1em; text-transform: uppercase; }
 </style>
 </head>
 <body>
@@ -126,74 +56,47 @@
     <span class="channel">Ch.03 — Mosfilm Archive</span>
   </div>
   <div class="player">
-    <iframe
-      id="ytframe"
-      src="https://www.youtube.com/embed/Z8ZhQPaw4rE?si=cold-wake-1&modestbranding=1&rel=0&autoplay=1&mute=1&playsinline=1&loop=1&playlist=Z8ZhQPaw4rE&enablejsapi=1&controls=0&disablekb=1&iv_load_policy=3"
-      allow="autoplay; accelerometer; encrypted-media; picture-in-picture"
-      allowfullscreen></iframe>
+    <canvas id="noise"></canvas>
+    <div class="overlay">
+      <div class="signal-lost">Signal Interrupted</div>
+      <div class="signal-code">ERR·CH03·CARRIER·LOST</div>
+    </div>
     <div class="scanlines"></div>
-    <div class="topbar-mask" aria-hidden="true"></div>
   </div>
   <div class="bottombar">
-    <span class="nowplaying">Now playing — <em>Solaris</em> (1972, USSR)</span>
+    <span class="nowplaying">Ch.03 — <em>Solaris</em> (1972, USSR) — signal lost</span>
     <span class="meta" id="clock">SUB · EN</span>
   </div>
 </div>
 <script>
-  // The CTF dock posts {type:'argos-play'} when the wake beat opens. We
-  // forward a YouTube IFrame API playVideo command to the embed. The YT
-  // player won't accept playVideo until its internal frame has finished
-  // loading and registered its postMessage listener, which can happen
-  // ~hundreds of ms after the iframe element appears in our DOM. So on
-  // 'argos-play' we retry playVideo every 500ms for 15s. YT also emits
-  // onStateChange postMessages back to us — once we see 'playing' (state
-  // 1) we stop retrying.
-  var playRequestedAt = 0;
-  var isPlaying = false;
-  function sendPlay() {
-    var yt = document.getElementById('ytframe');
-    if (yt && yt.contentWindow) {
-      yt.contentWindow.postMessage(
-        JSON.stringify({event:'command', func:'playVideo', args:[]}),
-        'https://www.youtube.com'
-      );
+  // Lightweight analog noise — no external resources
+  const canvas = document.getElementById('noise');
+  const ctx = canvas.getContext('2d');
+  function resize() { canvas.width = canvas.offsetWidth; canvas.height = canvas.offsetHeight; }
+  resize();
+  window.addEventListener('resize', resize);
+  let frame;
+  function drawNoise() {
+    const w = canvas.width, h = canvas.height;
+    if (!w || !h) { frame = requestAnimationFrame(drawNoise); return; }
+    const img = ctx.createImageData(w, h);
+    const d = img.data;
+    for (let i = 0; i < d.length; i += 4) {
+      const v = Math.random() * 40 | 0;
+      d[i] = d[i+1] = d[i+2] = v; d[i+3] = 255;
     }
+    ctx.putImageData(img, 0, 0);
+    frame = requestAnimationFrame(drawNoise);
   }
-  window.addEventListener('message', function(e) {
-    if (!e || !e.data) return;
-    if (e.data.type === 'argos-play') {
-      playRequestedAt = Date.now();
-      sendPlay();
-      return;
-    }
-    if (typeof e.data === 'string') {
-      try {
-        var msg = JSON.parse(e.data);
-        if (msg && msg.event === 'onStateChange' && msg.info === 1) {
-          isPlaying = true;
-        }
-      } catch (_) { /* not a YT message */ }
-    }
-  });
-  setInterval(function() {
-    if (isPlaying) return;
-    if (playRequestedAt === 0) return;
-    if (Date.now() - playRequestedAt > 15000) return;
-    sendPlay();
-  }, 500);
-
-  // Little ambient tick in the corner so the chrome reads "live device,"
-  // not "static image." Counts up since page load in HH:MM:SS — reads as
-  // session uptime / signal-lock timer.
+  drawNoise();
+  // Ambient clock
   const el = document.getElementById('clock');
   const t0 = Date.now();
   function pad(n) { return String(n).padStart(2, '0'); }
-  function tick() {
+  setInterval(function() {
     const s = Math.floor((Date.now() - t0) / 1000);
     el.textContent = 'SIGNAL ' + pad(Math.floor(s/3600)) + ':' + pad(Math.floor(s/60)%60) + ':' + pad(s%60);
-  }
-  tick();
-  setInterval(tick, 1000);
+  }, 1000);
 </script>
 </body>
 </html>
